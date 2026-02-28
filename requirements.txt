@@ -1,0 +1,15 @@
+# Core HTTP (Ollama API)
+requests>=2.31.0
+
+# BM25 retrieval
+rank-bm25>=0.2.2
+
+# Numerical operations
+numpy>=1.24.0
+
+# Progress bars
+tqdm>=4.66.0
+
+# Optional but useful for experiments
+pandas>=2.0.0
+matplotlib>=3.7.0
