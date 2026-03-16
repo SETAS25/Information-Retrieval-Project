@@ -1,3 +1,43 @@
+# ============================================================
+# Information Retrieval Group Project — TU Delft Q3 2026
+# Requirements File
+# ============================================================
+# Install with:
+#   pip install -r requirements.txt
+# ============================================================
+
+# Core framework
+recbole==1.2.0
+
+# ⚠️ NumPy MUST be <2.0 — RecBole uses removed aliases (np.float_, np.int_)
+# that were dropped in NumPy 2.0. Do NOT upgrade.
+numpy<2.0
+
+# PyTorch — install separately if not already present
+# See https://pytorch.org/get-started/locally/ for your platform
+# torch>=2.0.0
+
+# RecBole optional dependencies
+# recbole[all] sometimes fails due to missing system compilers (e.g. gfortran on Mac)
+# so we list the key ones explicitly instead
+kmeans-pytorch
+transformers
+ray[tune]
+hyperopt
+optuna
+lightgbm
+xgboost
+pandas
+scipy
+pyyaml
+tqdm
+colorlog
+tensorboard
+colorama
+scikit-learn
+matplotlib
+seaborn
+
 # Core HTTP (Ollama API)
 requests>=2.31.0
 
@@ -13,3 +53,4 @@ tqdm>=4.66.0
 # Optional but useful for experiments
 pandas>=2.0.0
 matplotlib>=3.7.0
+
