@@ -20,13 +20,13 @@ This project investigates how evaluation protocol choices affect the relative ra
 Information-Retrieval-Project/
 │
 ├── config/                         # YAML config files for each experiment
-│   ├── brf_random.yaml           # BPR-MF with random split
-│   ├── neu_random.yaml           # NeuMF with random split
-│   └── light_random.yaml        # LightGCN with random split
+│   ├── bprmf_random.yaml           # BPR-MF with random split
+│   ├── neumf_random.yaml           # NeuMF with random split
+│   └── lightgcn_random.yaml        # LightGCN with random split
 │
 ├── dataset/                        # Datasets (not committed to git)
 │   └── ml-1m/
-│       ├── ml-1m.inter
+│       ├── ml-1m.inter             # Auto-downloaded by RecBole
 │       ├── ml-1m.item
 │       └── ml-1m.user
 │
@@ -36,8 +36,8 @@ Information-Retrieval-Project/
 ├── saved/                          # RecBole saved model checkpoints
 │
 ├── run_experiment.py               # Main experiment runner
-├── download_dataset.py             # Dataset loading & inspection
-├── convert_ml1m.py                 # Raw MovieLens → RecBole format
+├── download_dataset.py             # Dataset download & verification script
+├── requirements.txt                # All dependencies
 └── README.md
 ```
 
@@ -48,7 +48,7 @@ Information-Retrieval-Project/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/SETAS25/Information-Retrieval-Project.git
+git clone <your-repo-url>
 cd Information-Retrieval-Project
 ```
 
@@ -88,32 +88,19 @@ pip install -r requirements.txt
 > ⚠️ **Do not upgrade NumPy to 2.0+** — the requirements.txt pins it to `<2.0` automatically.  
 > **Do not downgrade SciPy** — the compatibility fix is handled in code directly.
 
-### 4. Download the Dataset
+### 5. Download the Dataset
 
-Download MovieLens-1M from GroupLens and convert it:
-
-```bash
-mkdir -p dataset/ml-1m
-cd dataset/ml-1m
-curl -O https://files.grouplens.org/datasets/movielens/ml-1m.zip
-unzip ml-1m.zip
-cd ../..
-python convert_ml1m.py
-```
-
-You should see:
-```
-Done! 1000209 interactions saved.
-```
-
-### 5. Verify the Dataset Loaded Correctly
+RecBole automatically downloads a pre-processed version of MovieLens-1M. Just run:
 
 ```bash
 python download_dataset.py
 ```
 
+> ℹ️ **What happens under the hood:** RecBole will download 7 files (~0.01 GB) into `dataset/ml-1m/` automatically, including `ml-1m.inter`, `ml-1m.item`, and `ml-1m.user`. The script will then load and verify the dataset, printing the following:
+
 Expected output:
 ```
+Downloaded 0.01 GB: 100%|████████| 7/7
 The number of users:    6041
 The number of items:    3707
 The number of inters:   1000209
@@ -139,9 +126,9 @@ This trains BPR-MF, NeuMF, and LightGCN sequentially using a random 80/10/10 spl
 ============================================================
 Model        Recall@10      NDCG@10       Hit@10
 ------------------------------------------------------------
-BPR          x.xxxx         x.xxxx        x.xxxx
-NeuMF        x.xxxx         x.xxxx        x.xxxx
-LightGCN     x.xxxx         x.xxxx        x.xxxx
+BPR             0.1601        0.2540        0.7313
+NeuMF           0.1463        0.2275        0.7108
+LightGCN        0.1285        0.2171        0.6689
 ============================================================
 ```
 
@@ -157,7 +144,8 @@ This project uses RecBole 1.2.0, which was written before several breaking chang
 |---|---|---|
 | `torch.load(..., weights_only=False)` | PyTorch 2.6 changed the default of `weights_only` from `False` to `True`, breaking RecBole's checkpoint loading | Monkey-patch `torch.load` to always use `weights_only=False` |
 | `sp.dok_matrix._update = sp.dok_matrix.update` | SciPy removed the private `_update` method from `dok_matrix`, which LightGCN calls internally | Restore `_update` as an alias to `update` |
-| `numpy<2.0` | NumPy 2.0 removed `np.float_` and `np.int_` aliases that RecBole uses | Pin NumPy to `<2.0` |
+| `numpy<2.0` | NumPy 2.0 removed `np.float_` and `np.int_` aliases that RecBole uses | Pinned in `requirements.txt` |
+| `Dataset._download = lambda self: None` | RecBole's download method calls `torch.distributed.barrier()` which requires a multi-GPU setup | Replace download method with a no-op after files are already present |
 
 > The pandas `ChainedAssignmentError` warnings you see during runs are also a compatibility issue inside RecBole's internals. They do **not** affect results and can be safely ignored.
 
@@ -208,10 +196,10 @@ This project uses RecBole 1.2.0, which was written before several breaking chang
 
 ## Authors
 
-- Gandhiji
-- LeoDa
-- UdduBuddhu
-- Dibu Janemaan
+- Vedant Gandhi
+- Leochand
+- Uddhubuddhu
+- Dibu Jaaneman
 
 ---
 
