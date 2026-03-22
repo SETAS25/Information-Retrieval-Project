@@ -43,6 +43,7 @@ __pycache__/
 *.log
 log/
 logs/
+log_tensorboard/
 
 # Egg / build artifacts
 *.egg-info/
@@ -54,3 +55,5 @@ build/
 .pytest_cache/
 htmlcov/
 .coverage
+
+
