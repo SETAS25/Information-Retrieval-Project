@@ -1,6 +1,8 @@
 import torch
 from functools import partial
 import scipy.sparse as sp
+import argparse
+import json
 
 # Fix for PyTorch 2.6 breaking change
 torch.load = partial(torch.load, weights_only=False)
@@ -15,6 +17,41 @@ from recbole.data.dataset.dataset import Dataset
 from recbole.utils import get_model, get_trainer, init_seed
 
 Dataset._download = lambda self: None
+
+EXPERIMENT_SETS = {
+    "random_uniform": {
+        "split_strategy": "random",
+        "split_ratio": [0.8, 0.1, 0.1],
+        "negative_sampling": "uniform",
+        "sample_num": 1,
+        "dataset": "ml-1m",
+        "epochs": 30,
+        "seed": 42,
+        "output_path": "results/random_split_results.json",
+        "experiments": [
+            ("BPR", "config/brf_random.yaml"),
+            ("NeuMF", "config/neu_random.yaml"),
+            ("LightGCN", "config/light_random.yaml"),
+        ],
+    },
+    "temporal_uniform": {
+        "split_strategy": "temporal",
+        "split_policy": "leave-last-out",
+        "validation_policy": "second-most-recent per user",
+        "test_policy": "most-recent per user",
+        "negative_sampling": "uniform",
+        "sample_num": 1,
+        "dataset": "ml-1m",
+        "epochs": 30,
+        "seed": 42,
+        "output_path": "results/temporal_uniform_results.json",
+        "experiments": [
+            ("BPR", "config/brf_temporal_uniform.yaml"),
+            ("NeuMF", "config/neu_temporal_uniform.yaml"),
+            ("LightGCN", "config/light_temporal_uniform.yaml"),
+        ],
+    },
+}
 
 def run(model_name, config_file):
     config = Config(
@@ -51,12 +88,39 @@ def run(model_name, config_file):
 
     return test_result
 
+
+def build_summary(metadata, all_results):
+    summary = {
+        key: value
+        for key, value in metadata.items()
+        if key not in {"experiments", "output_path"}
+    }
+    summary["results"] = {model: dict(result) for model, result in all_results.items()}
+    summary["model_ranking"] = {
+        f"by_{metric}": [
+            model
+            for model, _ in sorted(
+                all_results.items(),
+                key=lambda item: item[1][metric],
+                reverse=True,
+            )
+        ]
+        for metric in ("recall@10", "ndcg@10", "hit@10")
+    }
+    return summary
+
 if __name__ == '__main__':
-    experiments = [
-        ('BPR',     'config/brf_random.yaml'),
-        ('NeuMF',   'config/neu_random.yaml'),
-        ('LightGCN','config/light_random.yaml'),
-    ]
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--experiment-set",
+        choices=sorted(EXPERIMENT_SETS.keys()),
+        default="random_uniform",
+        help="Named experiment bundle to run.",
+    )
+    args = parser.parse_args()
+
+    experiment_set = EXPERIMENT_SETS[args.experiment_set]
+    experiments = experiment_set["experiments"]
 
     all_results = {}
     for model_name, config_file in experiments:
@@ -65,6 +129,8 @@ if __name__ == '__main__':
         print(f"{'#'*50}")
         result = run(model_name, config_file)
         all_results[model_name] = result
+
+    summary = build_summary(experiment_set, all_results)
 
     # Print final comparison table
     print("\n" + "="*60)
@@ -77,6 +143,6 @@ if __name__ == '__main__':
     print("="*60)
 
     # Save results to JSON for later analysis
-    with open('results/random_split_results.json', 'w') as f:
-        json.dump({k: dict(v) for k, v in all_results.items()}, f, indent=2)
-    print("\nResults saved to results/random_split_results.json")
+    with open(experiment_set["output_path"], 'w') as f:
+        json.dump(summary, f, indent=2)
+    print(f"\nResults saved to {experiment_set['output_path']}")
