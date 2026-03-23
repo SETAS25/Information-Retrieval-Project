@@ -51,6 +51,24 @@ EXPERIMENT_SETS = {
             ("LightGCN", "config/light_temporal_uniform.yaml"),
         ],
     },
+    "temporal_popularity": {
+        "split_strategy": "temporal",
+        "split_policy": "leave-last-out",
+        "validation_policy": "second-most-recent per user",
+        "test_policy": "most-recent per user",
+        "negative_sampling": "popularity",
+        "sample_num": 1,
+        "alpha": 1.0,
+        "dataset": "ml-1m",
+        "epochs": 30,
+        "seed": 42,
+        "output_path": "results/temporal_popularity_results.json",
+        "experiments": [
+            ("BPR", "config/brf_temporal_popularity.yaml"),
+            ("NeuMF", "config/neu_temporal_popularity.yaml"),
+            ("LightGCN", "config/light_temporal_popularity.yaml"),
+        ],
+    },
 }
 
 def run(model_name, config_file):
