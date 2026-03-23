@@ -1,0 +1,35 @@
+# Model
+model: BPR
+dataset: ml-1m
+data_path: ./dataset
+
+# Data loading
+load_col:
+  inter: [user_id, item_id, rating, timestamp]
+
+# Splitting strategy (Temporal Leave-Last-Out)
+eval_args:
+  split:
+    LS: valid_and_test
+  order: TO              # TO = Time Order
+  group_by: user
+  mode: uni100
+
+# Negative sampling
+train_neg_sample_args:
+  distribution: uniform
+  sample_num: 1
+
+# Metrics
+metrics: [Recall, NDCG, Hit]
+topk: [10]
+valid_metric: NDCG@10
+
+# Training
+epochs: 30
+train_batch_size: 2048
+eval_batch_size: 512
+learning_rate: 0.001
+
+# Reproducibility
+seed: 42
