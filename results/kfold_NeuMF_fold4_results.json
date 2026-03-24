@@ -1,0 +1,43 @@
+{
+  "protocol": "kfold_uniform",
+  "dataset": "ml-1m",
+  "k": 5,
+  "folds_run": [
+    4
+  ],
+  "negative_sampling": "uniform",
+  "evaluation_mode": "full",
+  "seed": 42,
+  "models": {
+    "NeuMF": {
+      "folds": [
+        {
+          "fold": 4,
+          "benchmark_filename": [
+            "fold4_train",
+            "fold4_valid",
+            "fold4_test"
+          ],
+          "best_valid_ndcg@10": 0.1546,
+          "metrics": {
+            "recall@10": 0.1252,
+            "ndcg@10": 0.3244,
+            "hit@10": 0.8508
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.1252,
+        "ndcg@10": 0.3244,
+        "hit@10": 0.8508,
+        "best_valid_ndcg@10": 0.1546
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "hit@10": 0.0,
+        "best_valid_ndcg@10": 0.0
+      }
+    }
+  }
+}

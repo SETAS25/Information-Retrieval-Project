@@ -11,7 +11,7 @@ def parse_args():
     )
     parser.add_argument(
         "--input",
-        default="dataset/ml-1m/ml-1m.inter",
+        default="../dataset/ml-1m/ml-1m.inter",
         help="Path to the source .inter file.",
     )
     parser.add_argument(

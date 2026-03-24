@@ -1,0 +1,43 @@
+{
+  "protocol": "kfold_uniform",
+  "dataset": "ml-1m",
+  "k": 5,
+  "folds_run": [
+    0
+  ],
+  "negative_sampling": "uniform",
+  "evaluation_mode": "full",
+  "seed": 42,
+  "models": {
+    "BPR": {
+      "folds": [
+        {
+          "fold": 0,
+          "benchmark_filename": [
+            "fold0_train",
+            "fold0_valid",
+            "fold0_test"
+          ],
+          "best_valid_ndcg@10": 0.1693,
+          "metrics": {
+            "recall@10": 0.1354,
+            "ndcg@10": 0.362,
+            "hit@10": 0.8745
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.1354,
+        "ndcg@10": 0.362,
+        "hit@10": 0.8745,
+        "best_valid_ndcg@10": 0.1693
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "hit@10": 0.0,
+        "best_valid_ndcg@10": 0.0
+      }
+    }
+  }
+}

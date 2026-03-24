@@ -1,0 +1,43 @@
+{
+  "protocol": "kfold_uniform",
+  "dataset": "ml-1m",
+  "k": 5,
+  "folds_run": [
+    4
+  ],
+  "negative_sampling": "uniform",
+  "evaluation_mode": "full",
+  "seed": 42,
+  "models": {
+    "LightGCN": {
+      "folds": [
+        {
+          "fold": 4,
+          "benchmark_filename": [
+            "fold4_train",
+            "fold4_valid",
+            "fold4_test"
+          ],
+          "best_valid_ndcg@10": 0.1467,
+          "metrics": {
+            "recall@10": 0.1086,
+            "ndcg@10": 0.3058,
+            "hit@10": 0.8068
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.1086,
+        "ndcg@10": 0.3058,
+        "hit@10": 0.8068,
+        "best_valid_ndcg@10": 0.1467
+      },
+      "std": {
+        "recall@10": 0.0,
+        "ndcg@10": 0.0,
+        "hit@10": 0.0,
+        "best_valid_ndcg@10": 0.0
+      }
+    }
+  }
+}
