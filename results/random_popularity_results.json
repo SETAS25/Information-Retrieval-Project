@@ -1,0 +1,42 @@
+{
+  "split_strategy": "random",
+  "split_ratio": [
+    0.8,
+    0.1,
+    0.1
+  ],
+  "negative_sampling": "popularity",
+  "dataset": "ml-1m",
+  "epochs": 30,
+  "seed": 42,
+  "results": {
+    "BPR": {
+      "recall@10": 0.1241,
+      "ndcg@10": 0.1907,
+      "hit@10": 0.6604,
+      "mrr@10": 0.3649,
+      "precision@10": 0.1471
+    },
+    "NeuMF": {
+      "recall@10": 0.1079,
+      "ndcg@10": 0.1662,
+      "hit@10": 0.6089,
+      "mrr@10": 0.3218,
+      "precision@10": 0.1302
+    },
+    "LightGCN": {
+      "recall@10": 0.1271,
+      "ndcg@10": 0.1915,
+      "hit@10": 0.6621,
+      "mrr@10": 0.3607,
+      "precision@10": 0.148
+    }
+  },
+  "model_ranking": {
+    "by_ndcg@10": [
+      "LightGCN",
+      "BPR",
+      "NeuMF"
+    ]
+  }
+}

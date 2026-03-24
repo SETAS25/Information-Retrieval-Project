@@ -1,0 +1,27 @@
+model: NeuMF
+dataset: ml-1m
+data_path: ./dataset
+
+load_col:
+  inter: [user_id, item_id, rating, timestamp]
+
+eval_args:
+  split:
+    RS: [0.8, 0.1, 0.1]
+  order: RO
+  group_by: user
+  mode: full
+
+train_neg_sample_args:
+  distribution: popularity
+  sample_num: 1
+
+metrics: [Recall, NDCG, Hit, MRR, Precision]
+topk: [10]
+valid_metric: NDCG@10
+
+epochs: 30
+train_batch_size: 2048
+eval_batch_size: 512
+learning_rate: 0.001
+seed: 42
