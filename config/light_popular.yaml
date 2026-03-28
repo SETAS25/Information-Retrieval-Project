@@ -1,0 +1,38 @@
+# Model
+model: LightGCN
+dataset: ml-1m
+data_path: ./dataset
+
+# Data loading
+load_col:
+  inter: [user_id, item_id, rating, timestamp]
+
+# Splitting strategy (same as BPR-MF)
+eval_args:
+  split:
+    RS: [0.8, 0.1, 0.1]
+  order: RO
+  group_by: user
+  mode: full
+
+# Negative sampling (same as BPR-MF)
+train_neg_sample_args:
+  distribution: popularity
+  sample_num: 1
+
+# Metrics (same as BPR-MF)
+metrics: [Recall, NDCG, Hit]
+topk: [10]
+valid_metric: NDCG@10
+
+# Training
+epochs: 30
+train_batch_size: 2048
+eval_batch_size: 512
+learning_rate: 0.001
+
+# LightGCN specific
+n_layers: 3
+
+# Reproducibility
+seed: 42
