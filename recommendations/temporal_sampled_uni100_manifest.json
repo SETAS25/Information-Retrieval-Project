@@ -1,0 +1,38 @@
+[
+  {
+    "protocol_name": "temporal_sampled_uni100",
+    "model_name": "BPR",
+    "config_file": "config/brf_temporal_uni100.yaml",
+    "checkpoint_path": "saved\\BPR-Mar-23-2026_11-42-45.pth",
+    "output_path": "recommendations/temporal_sampled_uni100_BPR_top10.json",
+    "metrics": {
+      "recall@10": 0.6841,
+      "ndcg@10": 0.4081,
+      "hit@10": 0.6841
+    }
+  },
+  {
+    "protocol_name": "temporal_sampled_uni100",
+    "model_name": "NeuMF",
+    "config_file": "config/neu_temporal_uni100.yaml",
+    "checkpoint_path": "saved\\NeuMF-Mar-23-2026_11-45-16.pth",
+    "output_path": "recommendations/temporal_sampled_uni100_NeuMF_top10.json",
+    "metrics": {
+      "recall@10": 0.6829,
+      "ndcg@10": 0.4038,
+      "hit@10": 0.6829
+    }
+  },
+  {
+    "protocol_name": "temporal_sampled_uni100",
+    "model_name": "LightGCN",
+    "config_file": "config/light_temporal_uni100.yaml",
+    "checkpoint_path": "saved\\LightGCN-Mar-23-2026_12-11-59.pth",
+    "output_path": "recommendations/temporal_sampled_uni100_LightGCN_top10.json",
+    "metrics": {
+      "recall@10": 0.6247,
+      "ndcg@10": 0.3583,
+      "hit@10": 0.6247
+    }
+  }
+]
