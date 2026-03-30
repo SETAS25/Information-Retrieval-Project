@@ -16,9 +16,9 @@
       "hit@10": 0.078
     },
     "NeuMF": {
-      "recall@10": 0.069,
-      "ndcg@10": 0.0343,
-      "hit@10": 0.069
+      "recall@10": 0.0631,
+      "ndcg@10": 0.0326,
+      "hit@10": 0.0631
     },
     "LightGCN": {
       "recall@10": 0.0651,
@@ -29,8 +29,8 @@
   "model_ranking": {
     "by_recall@10": [
       "BPR",
-      "NeuMF",
-      "LightGCN"
+      "LightGCN",
+      "NeuMF"
     ],
     "by_ndcg@10": [
       "BPR",
@@ -39,8 +39,8 @@
     ],
     "by_hit@10": [
       "BPR",
-      "NeuMF",
-      "LightGCN"
+      "LightGCN",
+      "NeuMF"
     ]
   }
 }
