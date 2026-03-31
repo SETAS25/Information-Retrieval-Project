@@ -1,0 +1,11 @@
+{
+  "model": "NeuMF",
+  "fold": 1,
+  "dataset": "ml-1m_fold1",
+  "protocol": "kfold_uniform",
+  "metrics": {
+    "recall@10": 0.0444,
+    "ndcg@10": 0.4682,
+    "hit@10": 0.923
+  }
+}

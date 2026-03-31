@@ -1,0 +1,11 @@
+{
+  "model": "BPR",
+  "fold": 4,
+  "dataset": "ml-1m_fold4",
+  "protocol": "kfold_uniform",
+  "metrics": {
+    "recall@10": 0.0139,
+    "ndcg@10": 0.1686,
+    "hit@10": 0.4255
+  }
+}

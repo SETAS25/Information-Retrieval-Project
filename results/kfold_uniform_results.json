@@ -1,0 +1,179 @@
+{
+  "protocol": "kfold_uniform",
+  "dataset": "ml-1m",
+  "k": 5,
+  "evaluation_mode": "full",
+  "negative_sampling": "uniform",
+  "seed": 42,
+  "models": {
+    "BPR": {
+      "folds": [
+        {
+          "fold": 1,
+          "metrics": {
+            "recall@10": 0.0158,
+            "ndcg@10": 0.1699,
+            "hit@10": 0.4197
+          }
+        },
+        {
+          "fold": 2,
+          "metrics": {
+            "recall@10": 0.013,
+            "ndcg@10": 0.1504,
+            "hit@10": 0.3982
+          }
+        },
+        {
+          "fold": 3,
+          "metrics": {
+            "recall@10": 0.0149,
+            "ndcg@10": 0.1734,
+            "hit@10": 0.4164
+          }
+        },
+        {
+          "fold": 4,
+          "metrics": {
+            "recall@10": 0.0139,
+            "ndcg@10": 0.1686,
+            "hit@10": 0.4255
+          }
+        },
+        {
+          "fold": 5,
+          "metrics": {
+            "recall@10": 0.0143,
+            "ndcg@10": 0.1647,
+            "hit@10": 0.4238
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.0144,
+        "ndcg@10": 0.1654,
+        "hit@10": 0.4167
+      },
+      "std": {
+        "recall@10": 0.0011,
+        "ndcg@10": 0.0089,
+        "hit@10": 0.0109
+      }
+    },
+    "LightGCN": {
+      "folds": [
+        {
+          "fold": 1,
+          "metrics": {
+            "recall@10": 0.0224,
+            "ndcg@10": 0.2353,
+            "hit@10": 0.4785
+          }
+        },
+        {
+          "fold": 2,
+          "metrics": {
+            "recall@10": 0.0207,
+            "ndcg@10": 0.2326,
+            "hit@10": 0.4619
+          }
+        },
+        {
+          "fold": 3,
+          "metrics": {
+            "recall@10": 0.0209,
+            "ndcg@10": 0.2412,
+            "hit@10": 0.4702
+          }
+        },
+        {
+          "fold": 4,
+          "metrics": {
+            "recall@10": 0.022,
+            "ndcg@10": 0.2278,
+            "hit@10": 0.4536
+          }
+        },
+        {
+          "fold": 5,
+          "metrics": {
+            "recall@10": 0.0224,
+            "ndcg@10": 0.2223,
+            "hit@10": 0.4727
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.0217,
+        "ndcg@10": 0.2318,
+        "hit@10": 0.4674
+      },
+      "std": {
+        "recall@10": 0.0008,
+        "ndcg@10": 0.0072,
+        "hit@10": 0.0097
+      }
+    },
+    "NeuMF": {
+      "folds": [
+        {
+          "fold": 1,
+          "metrics": {
+            "recall@10": 0.0444,
+            "ndcg@10": 0.4682,
+            "hit@10": 0.923
+          }
+        },
+        {
+          "fold": 2,
+          "metrics": {
+            "recall@10": 0.0441,
+            "ndcg@10": 0.4729,
+            "hit@10": 0.9354
+          }
+        },
+        {
+          "fold": 3,
+          "metrics": {
+            "recall@10": 0.044,
+            "ndcg@10": 0.485,
+            "hit@10": 0.9379
+          }
+        },
+        {
+          "fold": 4,
+          "metrics": {
+            "recall@10": 0.0458,
+            "ndcg@10": 0.4811,
+            "hit@10": 0.9454
+          }
+        },
+        {
+          "fold": 5,
+          "metrics": {
+            "recall@10": 0.046,
+            "ndcg@10": 0.483,
+            "hit@10": 0.947
+          }
+        }
+      ],
+      "mean": {
+        "recall@10": 0.0449,
+        "ndcg@10": 0.478,
+        "hit@10": 0.9377
+      },
+      "std": {
+        "recall@10": 0.001,
+        "ndcg@10": 0.0072,
+        "hit@10": 0.0096
+      }
+    }
+  },
+  "model_ranking": {
+    "by_mean_ndcg@10": [
+      "NeuMF",
+      "LightGCN",
+      "BPR"
+    ]
+  }
+}

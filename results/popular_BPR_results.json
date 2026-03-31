@@ -1,0 +1,9 @@
+{
+  "model": "BPR",
+  "protocol": "popular",
+  "metrics": {
+    "recall@10": 0.1241,
+    "ndcg@10": 0.1907,
+    "hit@10": 0.6604
+  }
+}
