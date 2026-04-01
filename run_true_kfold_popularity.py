@@ -1,5 +1,6 @@
 import json
 import os
+import argparse
 import torch
 from functools import partial
 import scipy.sparse as sp
@@ -17,7 +18,21 @@ from recbole.utils import get_model, get_trainer, init_seed
 Dataset._download = lambda self: None
 
 
-def run_single_fold(model_name, dataset_name, extra_config=None):
+def parse_args():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", type=str, required=True,
+                        choices=["BPR", "NeuMF", "LightGCN"])
+    parser.add_argument("--fold",  type=int, required=True,
+                        choices=[1, 2, 3, 4, 5])
+    return parser.parse_args()
+
+
+def run_single_fold(model_name, fold_id, extra_config=None):
+    dataset_name   = f"ml-1m_fold{fold_id}"
+    protocol_name  = f"true_kfold_popularity_fold{fold_id}"
+    checkpoint_dir = f"saved/{protocol_name}_{model_name}"
+    os.makedirs(checkpoint_dir, exist_ok=True)
+
     config_dict = {
         "data_path": "./dataset",
         "benchmark_filename": ["train", "valid", "test"],
@@ -37,6 +52,7 @@ def run_single_fold(model_name, dataset_name, extra_config=None):
         "eval_batch_size": 512,
         "learning_rate": 0.001,
         "seed": 42,
+        "checkpoint_dir": checkpoint_dir,
     }
 
     if extra_config:
@@ -53,69 +69,44 @@ def run_single_fold(model_name, dataset_name, extra_config=None):
     dataset = create_dataset(config)
     train_data, valid_data, test_data = data_preparation(config, dataset)
 
-    model_class = get_model(config["model"])
-    model = model_class(config, train_data.dataset)
-
+    model_class   = get_model(config["model"])
+    model         = model_class(config, train_data.dataset)
     trainer_class = get_trainer(config["MODEL_TYPE"], config["model"])
-    trainer = trainer_class(config, model)
+    trainer       = trainer_class(config, model)
 
     trainer.fit(train_data, valid_data, show_progress=True)
     test_result = trainer.evaluate(test_data)
 
+    print(f"\n{'='*60}")
+    print(f"Model:      {model_name}")
+    print(f"Fold:       {fold_id}")
+    print(f"Dataset:    {dataset_name}")
+    print(f"Checkpoint: {checkpoint_dir}/")
+    for k, v in sorted(test_result.items()):
+        print(f"{k:<12}: {float(v):.4f}")
+    print(f"{'='*60}\n")
+
     return {k: float(v) for k, v in test_result.items()}
 
 
-def average_metrics(results):
-    keys = results[0].keys()
-    return {k: sum(r[k] for r in results) / len(results) for k in keys}
+if __name__ == "__main__":
+    args = parse_args()
 
+    extra_config = {"n_layers": 3} if args.model == "LightGCN" else {}
 
-def run_model_across_folds(model_name, extra_config=None):
-    fold_results = []
+    result = run_single_fold(args.model, args.fold, extra_config=extra_config)
 
-    for fold_idx in range(1, 6):
-        dataset_name = f"ml-1m_fold{fold_idx}"
-        print(f"\n{'='*60}")
-        print(f"{model_name} | {dataset_name} | pop100")
-        print(f"{'='*60}")
-
-        result = run_single_fold(model_name, dataset_name, extra_config=extra_config)
-        fold_results.append(result)
-
-    return {
-        "fold_results": fold_results,
-        "avg_result": average_metrics(fold_results)
+    os.makedirs("results", exist_ok=True)
+    output = {
+        "model":    args.model,
+        "fold":     args.fold,
+        "dataset":  f"ml-1m_fold{args.fold}",
+        "protocol": "true_kfold_popularity",
+        "metrics":  result
     }
 
-
-if __name__ == "__main__":
-    os.makedirs("results", exist_ok=True)
-
-    experiments = [
-        ("BPR", {}),
-        ("NeuMF", {}),
-        ("LightGCN", {"n_layers": 3}),
-    ]
-
-    all_results = {}
-
-    for model_name, extra_config in experiments:
-        all_results[model_name] = run_model_across_folds(model_name, extra_config)
-
-    print("\n" + "=" * 60)
-    print(f"{'TRUE 5-FOLD POPULARITY RESULTS':^60}")
-    print("=" * 60)
-    print(f"{'Model':<12} {'Recall@10':>12} {'NDCG@10':>12} {'Hit@10':>12}")
-    print("-" * 60)
-
-    for model_name, result in all_results.items():
-        avg = result["avg_result"]
-        print(f"{model_name:<12} {avg['recall@10']:>12.4f} {avg['ndcg@10']:>12.4f} {avg['hit@10']:>12.4f}")
-
-    print("=" * 60)
-
-    output_path = "results/true_kfold_popularity_results.json"
+    output_path = f"results/true_kfold_popularity_{args.model}_fold{args.fold}_results.json"
     with open(output_path, "w") as f:
-        json.dump(all_results, f, indent=2)
+        json.dump(output, f, indent=2)
 
-    print(f"\nSaved to {output_path}")
+    print(f"Saved to {output_path}")

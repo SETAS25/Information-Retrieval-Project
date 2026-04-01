@@ -1,0 +1,11 @@
+{
+  "model": "LightGCN",
+  "fold": 4,
+  "dataset": "ml-1m_fold4",
+  "protocol": "true_kfold_fullranking",
+  "metrics": {
+    "recall@10": 0.022,
+    "ndcg@10": 0.2278,
+    "hit@10": 0.4536
+  }
+}
