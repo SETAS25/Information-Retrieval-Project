@@ -1,0 +1,57 @@
+=== EXPERIMENT STATISTICAL SUMMARY ===
+
+1. FULL METRIC TABLE
+   Model              Protocol  RECALL@10  NDCG@10  HIT@10
+     BPR                  full     0.1601   0.2540  0.7313
+LightGCN                  full     0.1285   0.2171  0.6689
+   NeuMF                  full     0.1456   0.2273  0.7109
+     BPR         kfold_uniform     0.0144   0.1654  0.4167
+LightGCN         kfold_uniform     0.0217   0.2318  0.4674
+   NeuMF         kfold_uniform     0.0449   0.4780  0.9377
+     BPR               popular     0.1241   0.1907  0.6604
+LightGCN               popular     0.1271   0.1915  0.6621
+   NeuMF               popular     0.1074   0.1660  0.6091
+     BPR           random_full     0.1601   0.2540  0.7313
+   NeuMF           random_full     0.1456   0.2273  0.7109
+LightGCN           random_full     0.1285   0.2171  0.6689
+     BPR        random_popular     0.1241   0.1907  0.6604
+LightGCN        random_popular     0.1271   0.1915  0.6621
+   NeuMF        random_popular     0.1074   0.1660  0.6091
+     BPR random__uniform_split     0.1601   0.2540  0.7313
+   NeuMF random__uniform_split     0.1463   0.2275  0.7108
+LightGCN random__uniform_split     0.1285   0.2171  0.6689
+
+2. RANK FLIP EVIDENCE
+           Protocol_X            Protocol_Y  Model_A  Model_B  NDCG@10_Diff_X  NDCG@10_Diff_Y
+                 full         kfold_uniform      BPR LightGCN          0.0369         -0.0664
+                 full         kfold_uniform      BPR    NeuMF          0.0267         -0.3126
+                 full               popular      BPR LightGCN          0.0369         -0.0008
+                 full               popular LightGCN    NeuMF         -0.0102          0.0255
+                 full        random_popular      BPR LightGCN          0.0369         -0.0008
+                 full        random_popular LightGCN    NeuMF         -0.0102          0.0255
+        kfold_uniform               popular      BPR    NeuMF         -0.3126          0.0247
+        kfold_uniform               popular LightGCN    NeuMF         -0.2462          0.0255
+        kfold_uniform random__uniform_split      BPR LightGCN         -0.0664          0.0369
+        kfold_uniform random__uniform_split      BPR    NeuMF         -0.3126          0.0265
+        kfold_uniform           random_full      BPR LightGCN         -0.0664          0.0369
+        kfold_uniform           random_full      BPR    NeuMF         -0.3126          0.0267
+        kfold_uniform        random_popular      BPR    NeuMF         -0.3126          0.0247
+        kfold_uniform        random_popular LightGCN    NeuMF         -0.2462          0.0255
+              popular random__uniform_split      BPR LightGCN         -0.0008          0.0369
+              popular random__uniform_split LightGCN    NeuMF          0.0255         -0.0104
+              popular           random_full      BPR LightGCN         -0.0008          0.0369
+              popular           random_full LightGCN    NeuMF          0.0255         -0.0102
+random__uniform_split        random_popular      BPR LightGCN          0.0369         -0.0008
+random__uniform_split        random_popular LightGCN    NeuMF         -0.0104          0.0255
+          random_full        random_popular      BPR LightGCN          0.0369         -0.0008
+          random_full        random_popular LightGCN    NeuMF         -0.0102          0.0255
+
+3. KENDALL'S TAU MATRIX
+Protocol                   full  kfold_uniform   popular  random__uniform_split  random_full  random_popular
+Protocol                                                                                                    
+full                   1.000000      -0.333333 -0.333333               1.000000     1.000000       -0.333333
+kfold_uniform         -0.333333       1.000000 -0.333333              -0.333333    -0.333333       -0.333333
+popular               -0.333333      -0.333333  1.000000              -0.333333    -0.333333        1.000000
+random__uniform_split  1.000000      -0.333333 -0.333333               1.000000     1.000000       -0.333333
+random_full            1.000000      -0.333333 -0.333333               1.000000     1.000000       -0.333333
+random_popular        -0.333333      -0.333333  1.000000              -0.333333    -0.333333        1.000000
