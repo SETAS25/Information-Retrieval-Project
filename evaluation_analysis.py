@@ -8,27 +8,33 @@ import seaborn as sns
 from scipy.stats import kendalltau
 from itertools import combinations
 
-# --- 1. Automated Data Loading & Aggregation ---
+# --- 1. Automated Data Loading ---
 def load_all_results(folder_path="results/"):
     all_data = []
-    # Automatically grab all JSON files in the folder
     file_pattern = os.path.join(folder_path, "*.json")
     
-    for file_path in glob.glob(file_pattern):
+    files = glob.glob(file_pattern)
+    if not files:
+        print(f"No JSON files found in {folder_path}. Please check the path.")
+        return pd.DataFrame()
+
+    for file_path in files:
         with open(file_path, 'r') as f:
-            data = json.load(f)
+            try:
+                data = json.load(f)
+            except json.JSONDecodeError:
+                continue
             
-            # Case A: K-Fold files (e.g., kfold_uniform_results.json)
-            # We average the metrics across all folds
+            # Case A: K-Fold files - Averaging over folds
             if 'protocol' in data and 'kfold' in data['protocol']:
                 protocol = data['protocol']
                 for model_name, results in data['models'].items():
                     entry = {'Model': model_name, 'Protocol': protocol}
-                    # Averaging over folds
+                    # Extract Recall, NDCG, and Hit from 'mean'
                     entry.update({k.upper(): v for k, v in results['mean'].items()})
                     all_data.append(entry)
             
-            # Case B: Multi-model summary files (e.g., random_full_results.json)
+            # Case B: Multi-model summary files (random_full, etc.)
             elif isinstance(data, dict) and any(m in data for m in ['BPR', 'NeuMF', 'LightGCN']):
                 protocol = os.path.basename(file_path).replace('_results.json', '')
                 for model_name, metrics in data.items():
@@ -36,9 +42,8 @@ def load_all_results(folder_path="results/"):
                     entry.update({k.upper(): v for k, v in metrics.items()})
                     all_data.append(entry)
             
-            # Case C: Standard single-model files (e.g., full_BPR_results.json)
+            # Case C: Standard single-model files
             elif 'model' in data:
-                # Construct protocol name from the 'protocol' key
                 protocol = data['protocol']
                 entry = {'Model': data['model'], 'Protocol': protocol}
                 entry.update({k.upper(): v for k, v in data['metrics'].items()})
@@ -46,71 +51,88 @@ def load_all_results(folder_path="results/"):
                 
     return pd.DataFrame(all_data)
 
-# Load data and prep Rank Dataframe (based on NDCG@10)
+# --- 2. Processing ---
 df = load_all_results()
-# Standardizing column names for easy access
+if df.empty:
+    exit()
+
+output_dir = "analysis_exports"
+os.makedirs(output_dir, exist_ok=True)
+
 target_metric = 'NDCG@10'
 pivot_ndcg = df.pivot(index='Model', columns='Protocol', values=target_metric)
-rank_df = pivot_ndcg.rank(ascending=False) # 1 = Best
+rank_df = pivot_ndcg.rank(ascending=False) 
 
-# --- 2. Kendall's Tau Analysis (Requirement 5.1) ---
+# Kendall's Tau Matrix
 protocols = rank_df.columns
-tau_matrix = pd.DataFrame(index=protocols, columns=protocols, dtype=float)
-
+tau_matrix = pd.DataFrame(1.0, index=protocols, columns=protocols)
 for p1, p2 in combinations(protocols, 2):
     tau, _ = kendalltau(rank_df[p1], rank_df[p2])
-    tau_matrix.loc[p1, p2] = tau
-    tau_matrix.loc[p2, p1] = tau
-np.fill_diagonal(tau_matrix.values, 1.0)
+    tau_matrix.at[p1, p2] = tau
+    tau_matrix.at[p2, p1] = tau
 
-# --- 3. Rank Flip Identification (Requirement 5.2) ---
+# Rank Flip Identification
 flip_records = []
 for p1, p2 in combinations(protocols, 2):
-    models = rank_df.index
-    for m1, m2 in combinations(models, 2):
-        # Difference in performance for Model A vs Model B in Protocol 1 vs 2
-        diff1 = pivot_ndcg.loc[m1, p1] - pivot_ndcg.loc[m2, p1]
-        diff2 = pivot_ndcg.loc[m1, p2] - pivot_ndcg.loc[m2, p2]
-        
-        # If the signs differ, the models flipped ranks
-        if np.sign(diff1) != np.sign(diff2) and not np.isclose(diff1, diff2):
+    for m1, m2 in combinations(rank_df.index, 2):
+        diff_x = pivot_ndcg.loc[m1, p1] - pivot_ndcg.loc[m2, p1]
+        diff_y = pivot_ndcg.loc[m1, p2] - pivot_ndcg.loc[m2, p2]
+        if np.sign(diff_x) != np.sign(diff_y) and not np.isclose(diff_x, diff_y):
             flip_records.append({
-                'Protocol_X': p1, 
-                'Protocol_Y': p2,
-                'Model_A': m1, 
-                'Model_B': m2,
-                f'{target_metric}_Diff_X': round(diff1, 4),
-                f'{target_metric}_Diff_Y': round(diff2, 4)
+                'Protocol_X': p1, 'Protocol_Y': p2,
+                'Model_A': m1, 'Model_B': m2,
+                f'{target_metric}_Diff_X': round(diff_x, 4),
+                f'{target_metric}_Diff_Y': round(diff_y, 4)
             })
 flips_table = pd.DataFrame(flip_records)
 
-# --- 4. Visualizations (Requirement 5.3) ---
-plt.style.use('seaborn-v0_8-whitegrid')
-fig, axes = plt.subplots(3, 1, figsize=(12, 22))
+# --- 3. Save Visualizations ---
+plt.style.use('ggplot')
 
-# A. Kendall's Tau Heatmap (Green = Stable, Red = Flip)
-sns.heatmap(tau_matrix, annot=True, cmap='RdYlGn', center=0, ax=axes[0])
-axes[0].set_title("5.1 Protocol Rank Stability (Kendall's τ)", fontsize=15)
+# Plot 1: Kendall's Tau Heatmap
+plt.figure(figsize=(10, 8))
+sns.heatmap(tau_matrix, annot=True, cmap='RdYlGn', center=0)
+plt.title("Protocol Rank Stability (Kendall's τ)")
+plt.savefig(f"{output_dir}/heatmap_kendall_tau.png", dpi=300, bbox_inches='tight')
+plt.close()
 
-# B. Rank Position Plot (Crossing Lines = Flips)
+# Plot 2: Rank Position (Bump Chart)
+plt.figure(figsize=(12, 6))
 for model in rank_df.index:
-    axes[1].plot(protocols, rank_df.loc[model], marker='o', label=model, linewidth=4, alpha=0.8)
-axes[1].invert_yaxis()
-axes[1].set_yticks([1, 2, 3])
-axes[1].set_ylabel("Rank (1st is Top)")
-axes[1].set_title("5.3 Model Rank Stability Across Protocols", fontsize=15)
-axes[1].legend(title="Models")
+    plt.plot(protocols, rank_df.loc[model], marker='o', label=model, linewidth=3)
+plt.gca().invert_yaxis()
+plt.yticks([1, 2, 3])
+plt.title("Model Rank Position Across Protocols")
+plt.legend()
+plt.xticks(rotation=30)
+plt.savefig(f"{output_dir}/rank_positions.png", dpi=300, bbox_inches='tight')
+plt.close()
 
-# C. Absolute Performance Bar Chart
-df_melted = df.melt(id_vars=['Model', 'Protocol'], value_vars=[target_metric])
-sns.barplot(data=df_melted, x='Protocol', y='value', hue='Model', ax=axes[2])
-axes[2].set_title(f"5.3 Absolute {target_metric} Sensitivity", fontsize=15)
-axes[2].set_ylabel(target_metric)
-plt.xticks(rotation=45)
+# Plot 3: Absolute Performance Bar Chart
+plt.figure(figsize=(12, 6))
+df.pivot(index='Protocol', columns='Model', values=target_metric).plot(kind='bar')
+plt.title(f"Absolute {target_metric} per Protocol")
+plt.ylabel(target_metric)
+plt.xticks(rotation=30)
+plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+plt.savefig(f"{output_dir}/performance_bars.png", dpi=300, bbox_inches='tight')
+plt.close()
 
-plt.tight_layout()
-plt.show()
+# --- 4. Export Statistics to Table/File ---
+summary_file = f"{output_dir}/model_statistics_summary.txt"
+with open(summary_file, 'w') as f:
+    f.write("=== EXPERIMENT STATISTICAL SUMMARY ===\n\n")
+    f.write("1. FULL METRIC TABLE\n")
+    f.write(df.to_string(index=False))
+    f.write("\n\n2. RANK FLIP EVIDENCE\n")
+    if not flips_table.empty:
+        f.write(flips_table.to_string(index=False))
+    else:
+        f.write("No rank flips detected across protocols.")
+    f.write("\n\n3. KENDALL'S TAU MATRIX\n")
+    f.write(tau_matrix.to_string())
 
-# Export Flip Table for the paper
-print("--- RANK FLIP EVIDENCE TABLE ---")
-print(flips_table.to_string(index=False))
+# Save a CSV for easy use in LaTeX or Excel
+df.to_csv(f"{output_dir}/all_model_metrics.csv", index=False)
+
+print(f"Analysis complete. Files saved in the '{output_dir}' directory.")
