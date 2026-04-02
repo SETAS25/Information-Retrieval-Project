@@ -35,6 +35,8 @@ def run_single_fold(model_name, fold_id, extra_config=None):
 
     config_dict = {
         "data_path": "./dataset",
+        "use_gpu": True,                   # Explicitly enable GP
+        "state": "INFO",                  # Reduce log clutter
         "benchmark_filename": ["train", "valid", "test"],
         "load_col": {
             "inter": ["user_id", "item_id", "rating", "timestamp"]
@@ -58,21 +60,22 @@ def run_single_fold(model_name, fold_id, extra_config=None):
     if extra_config:
         config_dict.update(extra_config)
 
-    config = Config(
-        model=model_name,
-        dataset=dataset_name,
-        config_dict=config_dict
-    )
-
+    config = Config(model=model_name, dataset=dataset_name, config_dict=config_dict)
     init_seed(config["seed"], config["reproducibility"])
 
     dataset = create_dataset(config)
     train_data, valid_data, test_data = data_preparation(config, dataset)
 
-    model_class   = get_model(config["model"])
-    model         = model_class(config, train_data.dataset)
+    # INITIALIZATION FIX
+    model_class = get_model(config["model"])
+    model = model_class(config, train_data.dataset).to(config['device']) # Force move to GPU here
+    
+    # Ensure the adjacency matrix specifically is moved (Fix for LightGCN)
+    if hasattr(model, 'norm_adj_matrix'):
+        model.norm_adj_matrix = model.norm_adj_matrix.to(config['device'])
+
     trainer_class = get_trainer(config["MODEL_TYPE"], config["model"])
-    trainer       = trainer_class(config, model)
+    trainer = trainer_class(config, model)
 
     trainer.fit(train_data, valid_data, show_progress=True)
     test_result = trainer.evaluate(test_data)

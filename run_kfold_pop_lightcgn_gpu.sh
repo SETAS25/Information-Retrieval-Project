@@ -4,9 +4,9 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem-per-cpu=3G
-#SBATCH --partition=gpu-v100
+#SBATCH --partition=gpu-a100
 #SBATCH --gpus-per-task=1
-#SBATCH --array=0-4%1
+#SBATCH --array=0-3%1
 #SBATCH --output=logs/kfold_pop_%A_%a.out
 #SBATCH --error=logs/kfold_pop_%A_%a.err
 
@@ -23,7 +23,7 @@ mkdir -p logs results
 
 # 0-4: LightGCN folds 1-5
 MODELS=("LightGCN" "LightGCN" "LightGCN" "LightGCN" "LightGCN")
-FOLDS=(1 2 3 4 5)
+FOLDS=(1 2 3 4)
 
 MODEL=${MODELS[$SLURM_ARRAY_TASK_ID]}
 FOLD=${FOLDS[$SLURM_ARRAY_TASK_ID]}

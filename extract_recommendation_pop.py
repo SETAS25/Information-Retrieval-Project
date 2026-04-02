@@ -120,7 +120,7 @@ def save_recommendations(recommendations, protocol_name, model_name, topk=10):
 
 if __name__ == "__main__":
     topk   = 10
-    models = ["BPR", "NeuMF"]
+    models = ["LightGCN"]
     folds  = [1, 2, 3, 4, 5]
 
     done    = []
