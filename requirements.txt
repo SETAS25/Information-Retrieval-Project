@@ -4,6 +4,9 @@ requests>=2.31.0
 # BM25 retrieval
 rank-bm25>=0.2.2
 
+# Ranking metrics
+rbo>=0.1.3
+
 # Numerical operations
 numpy>=1.24.0
 
