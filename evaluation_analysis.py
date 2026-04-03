@@ -9,46 +9,87 @@ from scipy.stats import kendalltau
 from itertools import combinations
 
 # --- 1. Automated Data Loading ---
+
+# Helper function to detect and extract models from different JSON structures
+def _extract_models(data):
+    """
+    Detects the structure of the JSON and returns the models dict.
+    Handles three formats:
+    - data["results"][model_name] (random_*, temporal_*)
+    - data["models"][model_name] (kfold_*)
+    - data[model_name] directly (random_fullranking, random_popularity - flat)
+    """
+    KNOWN_MODELS = {"BPR", "NeuMF", "LightGCN"}
+
+    if "results" in data:
+        return data["results"]
+    if "models" in data:
+        return data["models"]
+    # Flat structure: filter top-level keys to known model names
+    return {k: v for k, v in data.items() if k in KNOWN_MODELS}
+
+
 def load_all_results(folder_path="results/"):
+    """
+    Load summary results files from the root of results/ folder.
+    Expected filename format: {Data_split_strategy}_{Negative_sampling_strategy}_results.json
+
+    Data split strategies: random, temporal, kfold
+    Negative sampling strategies: uniform, popularity, full_ranking
+
+    Each file contains all 3 models (BPR, NeuMF, LightGCN) with their metrics.
+    """
     all_data = []
     file_pattern = os.path.join(folder_path, "*.json")
-    
-    files = glob.glob(file_pattern)
+
+    files = sorted(glob.glob(file_pattern))
     if not files:
         print(f"No JSON files found in {folder_path}. Please check the path.")
         return pd.DataFrame()
 
     for file_path in files:
+        filename = os.path.basename(file_path)
+
+        # Skip individual fold/model result files (they live in subdirectories,
+        # but glob may catch them if folder_path is broadened in future)
+        if 'individual' in filename:
+            continue
+
         with open(file_path, 'r') as f:
             try:
                 data = json.load(f)
             except json.JSONDecodeError:
                 continue
-            
-            # Case A: K-Fold files - Averaging over folds
-            if 'protocol' in data and 'kfold' in data['protocol']:
-                protocol = data['protocol']
-                for model_name, results in data['models'].items():
-                    entry = {'Model': model_name, 'Protocol': protocol}
-                    # Extract Recall, NDCG, and Hit from 'mean'
-                    entry.update({k.upper(): v for k, v in results['mean'].items()})
-                    all_data.append(entry)
-            
-            # Case B: Multi-model summary files (random_full, etc.)
-            elif isinstance(data, dict) and any(m in data for m in ['BPR', 'NeuMF', 'LightGCN']):
-                protocol = os.path.basename(file_path).replace('_results.json', '')
-                for model_name, metrics in data.items():
-                    entry = {'Model': model_name, 'Protocol': protocol}
+
+            # Parse filename to extract data_split_strategy and negative_sampling_strategy
+            # Format: {split}_{sampling}_results.json
+            basename = filename.replace('_results.json', '')
+            parts = basename.split('_', 1)  # Split on first underscore only
+
+            if len(parts) != 2:
+                continue
+
+            data_split_strategy = parts[0]
+            negative_sampling_strategy = parts[1]
+
+            # Extract models dict based on JSON structure
+            try:
+                models_dict = _extract_models(data)
+            except Exception:
+                continue
+
+            # For each model, create an entry with its metrics
+            for model_name, metrics in models_dict.items():
+                if isinstance(metrics, dict):
+                    entry = {
+                        'Model': model_name,
+                        'Data_split_strategy': data_split_strategy,
+                        'Negative_sampling_strategy': negative_sampling_strategy
+                    }
+                    # Add metrics with uppercase keys (e.g., RECALL@10, NDCG@10, HIT@10)
                     entry.update({k.upper(): v for k, v in metrics.items()})
                     all_data.append(entry)
-            
-            # Case C: Standard single-model files
-            elif 'model' in data:
-                protocol = data['protocol']
-                entry = {'Model': data['model'], 'Protocol': protocol}
-                entry.update({k.upper(): v for k, v in data['metrics'].items()})
-                all_data.append(entry)
-                
+
     return pd.DataFrame(all_data)
 
 # --- 2. Processing ---
@@ -60,6 +101,8 @@ output_dir = "analysis_exports"
 os.makedirs(output_dir, exist_ok=True)
 
 target_metric = 'NDCG@10'
+# Create a composite protocol column for backward compatibility
+df['Protocol'] = df['Data_split_strategy'] + '_' + df['Negative_sampling_strategy']
 pivot_ndcg = df.pivot(index='Model', columns='Protocol', values=target_metric)
 rank_df = pivot_ndcg.rank(ascending=False) 
 
