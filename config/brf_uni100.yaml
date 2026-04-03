@@ -7,13 +7,13 @@ data_path: ./dataset
 load_col:
   inter: [user_id, item_id, rating, timestamp]
 
-# Splitting strategy (Random Split 80/10/10)
+# Splitting strategy (Random Split 80/10/10) with sampled evaluation
 eval_args:
   split:
     RS: [0.8, 0.1, 0.1]
   order: RO              # RO = Random Order
   group_by: user
-  mode: full
+  mode: uni100
 
 
 # Metrics

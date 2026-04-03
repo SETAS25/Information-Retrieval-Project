@@ -7,13 +7,13 @@ data_path: ./dataset
 load_col:
   inter: [user_id, item_id, rating, timestamp]
 
-# Splitting strategy (same as BPR-MF)
+# Splitting strategy (same as BPR-MF) with sampled evaluation
 eval_args:
   split:
     RS: [0.8, 0.1, 0.1]
   order: RO
   group_by: user
-  mode: full
+  mode: uni100
 
 
 # Metrics (same as BPR-MF)

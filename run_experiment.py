@@ -88,12 +88,9 @@ if __name__ == '__main__':
     # Otherwise run all experiments sequentially (local mode)
     else:
         experiments = [
-            # ('LightGCN', 'config/light_popular.yaml', 'popular'),
-            # ('LightGCN', 'config/light_full.yaml',    'full'),
-            ('BPR',      'config/brf_popular.yaml',   'popular'),
-            ('BPR',      'config/brf_full.yaml',      'full'),
-            # ('NeuMF',    'config/neu_popular.yaml',   'popular'),
-            # ('NeuMF',    'config/neu_full.yaml',      'full'),
+            ('LightGCN', 'config/light_uni100.yaml',  'uni100'),
+            ('BPR',      'config/brf_uni100.yaml',    'uni100'),
+            ('NeuMF',    'config/neu_uni100.yaml',    'uni100'),
         ]
 
         all_results = {}

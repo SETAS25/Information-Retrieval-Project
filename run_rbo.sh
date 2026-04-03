@@ -22,8 +22,8 @@ mkdir -p logs results
 
 # MODELS=(   "LightGCN"                  "LightGCN"              "BPR"                    "BPR"               "NeuMF"                  "NeuMF"            )
 MODELS=( "BPR"                    "BPR"     )
-# CONFIGS=(  "config/light_popular.yaml" "config/light_full.yaml" "config/bpr_popular.yaml" "config/bpr_full.yaml" "config/neu_popular.yaml" "config/neu_full.yaml" )
-CONFIGS=(  "config/brf_popular.yaml" "config/brf_full.yaml")
+# CONFIGS=(  "config/light_popular.yaml" "config/light_uni100.yaml" "config/bpr_popular.yaml" "config/bpr_uni100.yaml" "config/neu_popular.yaml" "config/neu_uni100.yaml" )
+CONFIGS=(  "config/brf_popular.yaml" "config/brf_uni100.yaml")
 # PROTOCOLS=("popular"                   "full"                   "popular"                "full"              "popular"                "full"             )
 PROTOCOLS=("popular"                   "full")
 

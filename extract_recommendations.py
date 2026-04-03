@@ -111,11 +111,11 @@ def save_recommendations(recommendations, protocol_name, model_name, topk=10):
 
 if __name__ == '__main__':
     experiments = [
-        ('BPR',      'config/brf_full.yaml',         'full'),      # ← not 'random_full'
+        ('BPR',      'config/brf_uni100.yaml',       'uni100'),
         ('BPR',      'config/brf_popular.yaml',       'popular'),   # ← not 'random_popular'
-        ('NeuMF',    'config/neu_full.yaml',          'full'),
+        ('NeuMF',    'config/neu_uni100.yaml',        'uni100'),
         ('NeuMF',    'config/neu_popular.yaml',       'popular'),
-        ('LightGCN', 'config/light_full.yaml',        'full'),
+        ('LightGCN', 'config/light_uni100.yaml',      'uni100'),
         ('LightGCN', 'config/light_popular.yaml',     'popular'),
     ]
 
