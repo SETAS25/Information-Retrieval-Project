@@ -1,0 +1,26 @@
+{
+  "models": {
+    "BPR": {
+      "recall@10": 0.0144,
+      "ndcg@10": 0.1654,
+      "hit@10": 0.4167
+    },
+    "LightGCN": {
+      "recall@10": 0.0217,
+      "ndcg@10": 0.2318,
+      "hit@10": 0.4674
+    },
+    "NeuMF": {
+      "recall@10": 0.0449,
+      "ndcg@10": 0.478,
+      "hit@10": 0.9377
+    }
+  },
+  "model_ranking": {
+    "by_mean_ndcg@10": [
+      "NeuMF",
+      "LightGCN",
+      "BPR"
+    ]
+  }
+}
