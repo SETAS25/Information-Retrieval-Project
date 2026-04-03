@@ -1,0 +1,14 @@
+{
+    "BPR_folds": {
+        "mean_internal_rbo": 0.1137,
+        "status": "Highly Variant"
+    },
+    "LightCGN_folds": {
+        "mean_internal_rbo": 0.1712,
+        "status": "Highly Variant"
+    },
+    "NeuMF_folds": {
+        "mean_internal_rbo": 0.0552,
+        "status": "Highly Variant"
+    }
+}
