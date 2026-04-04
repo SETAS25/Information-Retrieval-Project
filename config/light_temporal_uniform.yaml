@@ -1,6 +1,7 @@
 # Model
 model: LightGCN
 dataset: ml-1m
+use_gpu: True
 data_path: ./dataset
 
 # Data loading
@@ -11,7 +12,7 @@ load_col:
 eval_args:
   split:
     LS: valid_and_test
-  order: TO
+  order: TO              # TO = Time Order
   group_by: user
   mode: full
 
@@ -30,9 +31,6 @@ epochs: 30
 train_batch_size: 2048
 eval_batch_size: 512
 learning_rate: 0.001
-
-# LightGCN specific
-n_layers: 3
 
 # Reproducibility
 seed: 42

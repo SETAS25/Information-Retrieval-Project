@@ -1,8 +1,6 @@
 {
   "split_strategy": "temporal",
   "split_policy": "leave-last-out",
-  "validation_policy": "second-most-recent per user",
-  "test_policy": "most-recent per user",
   "negative_sampling": "popularity",
   "sample_num": 1,
   "alpha": 1.0,
@@ -16,14 +14,14 @@
       "hit@10": 0.078
     },
     "NeuMF": {
-      "recall@10": 0.0631,
-      "ndcg@10": 0.0326,
-      "hit@10": 0.0631
+      "recall@10": 0.0694,
+      "ndcg@10": 0.0343,
+      "hit@10": 0.0694
     },
     "LightGCN": {
-      "recall@10": 0.0651,
-      "ndcg@10": 0.0349,
-      "hit@10": 0.0651
+      "recall@10": 0.0725,
+      "ndcg@10": 0.0382,
+      "hit@10": 0.0725
     }
   },
   "model_ranking": {

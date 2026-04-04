@@ -20,59 +20,21 @@ from recbole.utils import get_model, get_trainer, init_seed
 Dataset._download = lambda self: None
 
 EXPERIMENT_SETS = {
-    "temporal_uniform": {
-        "split_strategy": "temporal",
-        "split_policy": "leave-last-out",
-        "validation_policy": "second-most-recent per user",
-        "test_policy": "most-recent per user",
-        "negative_sampling": "uniform",
-        "sample_num": 1,
-        "dataset": "ml-1m",
-        "epochs": 30,
-        "seed": 42,
-        "output_path": "results/temporal_uniform_results.json",
-        "experiments": [
-            ("BPR",      "config/brf_temporal_uniform.yaml"),
-            ("NeuMF",    "config/neu_temporal_uniform.yaml"),
-            ("LightGCN", "config/light_temporal_uniform.yaml"),
-        ],
-    },
-    "temporal_sampled_uni100": {
-        "split_strategy": "temporal",
-        "split_policy": "leave-last-out",
-        "validation_policy": "second-most-recent per user",
-        "test_policy": "most-recent per user",
-        "negative_sampling": "uniform",
-        "sample_num": 1,
-        "evaluation_mode": "uni100",
-        "dataset": "ml-1m",
-        "epochs": 30,
-        "seed": 42,
-        "output_path": "results/temporal_sampled_uni100_results.json",
-        "experiments": [
-            ("BPR",      "config/brf_temporal_uni100.yaml"),
-            ("NeuMF",    "config/neu_temporal_uni100.yaml"),
-            ("LightGCN", "config/light_temporal_uni100.yaml"),
-        ],
-    },
-    "temporal_popularity": {
-        "split_strategy": "temporal",
-        "split_policy": "leave-last-out",
-        "validation_policy": "second-most-recent per user",
-        "test_policy": "most-recent per user",
-        "negative_sampling": "popularity",
-        "sample_num": 1,
-        "alpha": 1.0,
-        "dataset": "ml-1m",
-        "epochs": 30,
-        "seed": 42,
-        "output_path": "results/temporal_popularity_results.json",
-        "experiments": [
-            ("BPR",      "config/brf_temporal_popularity.yaml"),
-            ("NeuMF",    "config/neu_temporal_popularity.yaml"),
-            ("LightGCN", "config/light_temporal_popularity.yaml"),
-        ],
-    },
+    "temporal_fullranking": {
+    "split_strategy": "temporal",
+    "split_policy": "leave-last-out",
+    "negative_sampling": "none",      # ← more accurate
+    "training_mode": "full_ranking",  # ← descriptive
+    "dataset": "ml-1m",
+    "epochs": 30,
+    "seed": 42,
+    "output_path": "results/temporal_fullranking_results.json",
+    "experiments": [
+        ("BPR",      "config/brf_temporal_fullranking.yaml"),
+        ("NeuMF",    "config/neu_temporal_fullranking.yaml"),
+        ("LightGCN", "config/light_temporal_fullranking.yaml"),
+    ],
+},
 }
 
 
@@ -146,7 +108,7 @@ if __name__ == '__main__':
     parser.add_argument(
         "--experiment-set",
         choices=sorted(EXPERIMENT_SETS.keys()),
-        default="random_uniform",
+        default="temporal_fullranking",
         help="Named experiment bundle to run.",
     )
     args = parser.parse_args()

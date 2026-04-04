@@ -1,6 +1,7 @@
 # Model
 model: NeuMF
 dataset: ml-1m
+use_gpu: True
 data_path: ./dataset
 
 # Data loading
@@ -11,7 +12,7 @@ load_col:
 eval_args:
   split:
     LS: valid_and_test
-  order: TO
+  order: TO              # TO = Time Order
   group_by: user
   mode: full
 
