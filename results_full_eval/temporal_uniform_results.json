@@ -1,8 +1,6 @@
 {
   "split_strategy": "temporal",
   "split_policy": "leave-last-out",
-  "validation_policy": "second-most-recent per user",
-  "test_policy": "most-recent per user",
   "negative_sampling": "uniform",
   "sample_num": 1,
   "dataset": "ml-1m",
@@ -15,14 +13,14 @@
       "hit@10": 0.0818
     },
     "NeuMF": {
-      "recall@10": 0.0758,
-      "ndcg@10": 0.0381,
-      "hit@10": 0.0758
+      "recall@10": 0.0763,
+      "ndcg@10": 0.0389,
+      "hit@10": 0.0763
     },
     "LightGCN": {
-      "recall@10": 0.0656,
-      "ndcg@10": 0.034,
-      "hit@10": 0.0656
+      "recall@10": 0.0685,
+      "ndcg@10": 0.0356,
+      "hit@10": 0.0685
     }
   },
   "model_ranking": {
