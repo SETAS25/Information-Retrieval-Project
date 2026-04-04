@@ -1,0 +1,47 @@
+{
+  "split_strategy": "random",
+  "split_ratio": [
+    0.8,
+    0.1,
+    0.1
+  ],
+  "negative_sampling": "none",
+  "evaluation_mode": "uni100",
+  "dataset": "ml-1m",
+  "epochs": 30,
+  "seed": 42,
+  "results": {
+    "BPR": {
+      "recall@10": 0.3661,
+      "ndcg@10": 0.4654,
+      "hit@10": 0.9611
+    },
+    "NeuMF": {
+      "recall@10": 0.3588,
+      "ndcg@10": 0.4388,
+      "hit@10": 0.9568
+    },
+    "LightGCN": {
+      "recall@10": 0.3307,
+      "ndcg@10": 0.4266,
+      "hit@10": 0.9313
+    }
+  },
+  "model_ranking": {
+    "by_recall@10": [
+      "BPR",
+      "NeuMF",
+      "LightGCN"
+    ],
+    "by_ndcg@10": [
+      "BPR",
+      "NeuMF",
+      "LightGCN"
+    ],
+    "by_hit@10": [
+      "BPR",
+      "NeuMF",
+      "LightGCN"
+    ]
+  }
+}
