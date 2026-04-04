@@ -109,7 +109,7 @@ def aggregate_kfold(results_dir, sampling_strategy, output_dir="."):
     with open(output_filepath, 'w') as f:
         json.dump(output_data, f, indent=2)
     
-    print(f"✓ Aggregated results written to {output_filepath}")
+    print(f"[OK] Aggregated results written to {output_filepath}")
     print(f"  Models: {', '.join(sorted(aggregated.keys()))}")
     print(f"  Ranking (by NDCG@10): {' > '.join(ranking)}")
     
@@ -119,7 +119,7 @@ def main():
     """
     Main entry point. Looks for results/ directory and aggregates all sampling strategies.
     """
-    results_dir = Path("results")
+    results_dir = Path("results_uni100_eval")
     output_dir = Path(".")
     
     if not results_dir.exists():
@@ -145,7 +145,7 @@ def main():
         try:
             aggregate_kfold(results_dir, strategy, output_dir)
         except Exception as e:
-            print(f"✗ Error aggregating {strategy}: {e}")
+            print(f"[ERROR] Error aggregating {strategy}: {e}")
         print()
  
 if __name__ == "__main__":
