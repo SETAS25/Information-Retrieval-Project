@@ -1,0 +1,32 @@
+# Model
+model: NeuMF
+dataset: ml-1m
+use_gpu: true
+data_path: ./dataset
+
+# Data loading
+load_col:
+  inter: [user_id, item_id, rating, timestamp]
+
+# Splitting strategy (Random Split 80/10/10) with sampled evaluation
+eval_args:
+  split:
+    RS: [0.8, 0.1, 0.1]
+  order: RO              # RO = Random Order
+  group_by: user
+  mode: uni100
+
+
+# Metrics
+metrics: [Recall, NDCG, Hit]
+topk: [10]
+valid_metric: NDCG@10
+
+# Training
+epochs: 30
+train_batch_size: 2048
+eval_batch_size: 512
+learning_rate: 0.001
+
+# Reproducibility
+seed: 42

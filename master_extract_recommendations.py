@@ -21,49 +21,56 @@ Dataset._download = lambda self: None
 # ── Full experiment list (index matches SLURM array task ID) ──────────────────
 ALL_EXPERIMENTS = []
 
+for model, cfg in [
+    ("BPR",      "config/brf_random_uni100.yaml"),
+    ("NeuMF",    "config/neu_random_uni100.yaml"),
+    ("LightGCN", "config/light_random_uni100.yaml"),
+]:
+    ALL_EXPERIMENTS.append(("random_uni100", model, "ml-1m", cfg))
+
 # Index 0-2: Temporal × Uniform
-for model, cfg in [
-    ("BPR",      "config/brf_temporal_uniform.yaml"),
-    ("NeuMF",    "config/neu_temporal_uniform.yaml"),
-    ("LightGCN", "config/light_temporal_uniform.yaml"),
-]:
-    ALL_EXPERIMENTS.append(("temporal_uniform", model, "ml-1m", cfg))
+# for model, cfg in [
+#     ("BPR",      "config/brf_temporal_uniform.yaml"),
+#     ("NeuMF",    "config/neu_temporal_uniform.yaml"),
+#     ("LightGCN", "config/light_temporal_uniform.yaml"),
+# ]:
+#     ALL_EXPERIMENTS.append(("temporal_uniform", model, "ml-1m", cfg))
 
-# Index 3-5: Temporal × Popularity
-for model, cfg in [
-    ("BPR",      "config/brf_temporal_popularity.yaml"),
-    ("NeuMF",    "config/neu_temporal_popularity.yaml"),
-    ("LightGCN", "config/light_temporal_popularity.yaml"),
-]:
-    ALL_EXPERIMENTS.append(("temporal_popularity", model, "ml-1m", cfg))
+# # Index 3-5: Temporal × Popularity
+# for model, cfg in [
+#     ("BPR",      "config/brf_temporal_popularity.yaml"),
+#     ("NeuMF",    "config/neu_temporal_popularity.yaml"),
+#     ("LightGCN", "config/light_temporal_popularity.yaml"),
+# ]:
+#     ALL_EXPERIMENTS.append(("temporal_popularity", model, "ml-1m", cfg))
 
-# Index 6-20: K-Fold × Popularity (5 folds × 3 models)
-for fold in range(1, 6):
-    for model, cfg in [
-        ("BPR",      "config/brf_kfold_popularity.yaml"),
-        ("NeuMF",    "config/neu_kfold_popularity.yaml"),
-        ("LightGCN", "config/light_kfold_popularity.yaml"),
-    ]:
-        ALL_EXPERIMENTS.append((
-            f"kfold_popularity_fold{fold}",
-            model,
-            f"ml-1m_fold{fold}",
-            cfg
-        ))
+# # Index 6-20: K-Fold × Popularity (5 folds × 3 models)
+# for fold in range(1, 6):
+#     for model, cfg in [
+#         ("BPR",      "config/brf_kfold_popularity.yaml"),
+#         ("NeuMF",    "config/neu_kfold_popularity.yaml"),
+#         ("LightGCN", "config/light_kfold_popularity.yaml"),
+#     ]:
+#         ALL_EXPERIMENTS.append((
+#             f"kfold_popularity_fold{fold}",
+#             model,
+#             f"ml-1m_fold{fold}",
+#             cfg
+#         ))
 
-# Index 21-35: K-Fold × Uni100 (5 folds × 3 models)
-for fold in range(1, 6):
-    for model, cfg in [
-        ("BPR",      "config/brf_kfold_uni100.yaml"),
-        ("NeuMF",    "config/neu_kfold_uni100.yaml"),
-        ("LightGCN", "config/light_kfold_uni100.yaml"),
-    ]:
-        ALL_EXPERIMENTS.append((
-            f"kfold_uni100_fold{fold}",
-            model,
-            f"ml-1m_fold{fold}",
-            cfg
-        ))
+# # Index 21-35: K-Fold × Uni100 (5 folds × 3 models)
+# for fold in range(1, 6):
+#     for model, cfg in [
+#         ("BPR",      "config/brf_kfold_uni100.yaml"),
+#         ("NeuMF",    "config/neu_kfold_uni100.yaml"),
+#         ("LightGCN", "config/light_kfold_uni100.yaml"),
+#     ]:
+#         ALL_EXPERIMENTS.append((
+#             f"kfold_uni100_fold{fold}",
+#             model,
+#             f"ml-1m_fold{fold}",
+#             cfg
+#         ))
 
 # ─────────────────────────────────────────────────────────────────────────────
 
