@@ -113,19 +113,35 @@ def visualize_results(results_data):
         print("No data available to visualize.")
         return
 
-    plt.figure(figsize=(12, 6))
+    plt.figure(figsize=(14, 7))  # Slightly wider for clarity
     sns.set_style("whitegrid")
     
-    ax = sns.barplot(data=df, x='Comparison', y='Mean RBO', hue='Strategy')
+    # Create the bar plot
+    ax = sns.barplot(
+        data=df, 
+        x='Comparison', 
+        y='Mean RBO', 
+        hue='Strategy',
+        palette="viridis", # Using a distinct palette to see strategy differences better
+        edgecolor=".2"
+    )
     
-    plt.title(f'Aggregate RBO Analysis (p={PERSISTENCE_P})', fontsize=15)
-    plt.ylim(0, 1.1)
-    plt.ylabel('Similarity (RBO Score)')
-    plt.legend(title='Experimental Strategy', bbox_to_anchor=(1.05, 1), loc='upper left')
+    # --- ZOOM LOGIC ---
+    plt.ylim(0, 0.5)  # Zoomed into the 0.0 - 0.5 range
+    # Adding more granular ticks (every 0.05) to help the eye track differences
+    plt.yticks(np.arange(0, 0.55, 0.05)) 
+    
+    plt.title(f'Zoomed RBO Analysis: Model Similarity by Strategy (p={PERSISTENCE_P})', fontsize=15, pad=20)
+    plt.ylabel('Similarity (RBO Score)', fontsize=12)
+    plt.xlabel('Model Pairwise Comparison', fontsize=12)
+    
+    # Move legend to the side so it doesn't overlap the bars
+    plt.legend(title='Experimental Strategy', bbox_to_anchor=(1.02, 1), loc='upper left', borderaxespad=0.)
+    
     plt.tight_layout()
     
-    viz_path = os.path.join(RESULTS_FOLDER, 'rbo_aggregate_viz.png')
-    plt.savefig(viz_path)
+    viz_path = os.path.join(RESULTS_FOLDER, 'rbo_aggregate_viz_zoomed.png')
+    plt.savefig(viz_path, dpi=300) # Higher DPI for clearer "zoomed" lines
     print(f"Visualization saved to: {viz_path}")
 
 def main():
