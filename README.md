@@ -1,23 +1,39 @@
 # Information-Retrieval-Project
 
-Evaluation protocol study comparing three recommender models — **BPR**, **NeuMF**, and **LightGCN** — across different combinations of data splitting and negative sampling strategies, to assess how evaluation choices affect model ranking.
+**Evaluation Protocol Sensitivity in Recommender Systems** — A study comparing three collaborative filtering models (**BPR-MF**, **NeuMF**, **LightGCN**) across different evaluation protocol choices to assess how data splitting, negative sampling, and ranking metrics affect model ranking.
 
 ---
 
-## Setup (Windows)
+## Overview
 
-1. Create a virtual environment:
+This project investigates how evaluation protocol choices affect the relative ranking of recommender system models. We evaluate three representative collaborative filtering models across a controlled grid of evaluation protocol variants (split strategy, negative sampling, and ranking metrics), while keeping the dataset and training conditions fixed.
+
+**Research Question:**  
+*To what extent do evaluation protocol choices change the relative ranking of recommender system models?*
+
+**Dataset:** MovieLens-1M (6,041 users, 3,707 items, 1,000,209 interactions, 95.53% sparsity)
+
+---
+
+## Setup
+
+### Windows
 ```powershell
+# 1. Create and activate virtual environment
 python -m venv .venv
-```
-
-2. Activate the environment:
-```powershell
 .\.venv\Scripts\Activate
+
+# 2. Install dependencies
+pip install -r requirements.txt
 ```
 
-3. Install dependencies:
-```powershell
+### Mac/Linux
+```bash
+# 1. Create and activate virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 2. Install dependencies
 pip install -r requirements.txt
 ```
 
@@ -25,112 +41,101 @@ pip install -r requirements.txt
 
 ## Evaluation Protocols
 
-Each protocol is a combination of a **data split strategy** and a **negative sampling strategy**:
+Protocols combine three dimensions:
 
-| Evaluation Metrics | Protocols adopted |
+| Dimension | Options |
 |---|---|
-| Data Split Strategy | `random`, `temporal`, `kfold` |
-| Negative Sampling Strategy | `uniform`, `popularity`, `full_ranking` |
+| **Data Split Strategy** | `random` (80/10/10), `temporal` (leave-last-out), `kfold` (5-fold CV) |
+| **Negative Sampling** | `uniform` (random), `popularity` (frequency-weighted), `full_ranking` (all negatives) |
+| **Ranking Metrics** | Recall@10, NDCG@10, Hit@10 |
+
+This creates **27 protocol variants** (3 × 3 × 3).
 
 ---
 
 ## Scripts
 
-### `aggregate_kfold_results.py`
-
-Aggregates per-fold evaluation JSON files from k-fold cross-validation into a single summary file per sampling strategy. Must be run before `evaluation_analysis.py` if kfold summary files are not yet present.
-
-**Input:** Per-fold result files in `results/kfold_{sampling}_individual_fold_results/`
-
-**Output:** Summary JSON files written to the project root:
-- `kfold_uniform_results.json`
-- `kfold_popularity_results.json`
-- `kfold_fullranking_results.json`
-
-**Usage:**
-```powershell
-python aggregate_kfold_results.py
-```
+| Script | Purpose | Input | Output |
+|---|---|---|---|
+| **`aggregate_kfold_results.py`** | Aggregate per-fold k-fold results into single summary files per sampling strategy | Per-fold JSON in `results/kfold_*_individual_fold_results/` | `kfold_{uniform,popularity,fullranking}_results.json` |
+| **`evaluation_analysis.py`** | Main analysis: compute Kendall's Tau rank correlation, detect rank flips, generate visualizations | Summary JSON files in `results/` | Charts and statistics in `analysis_output_full_eval_*` folders |
+| **`compute_rbo.py`** | Compute Rank-Biased Overlap (RBO) similarity between protocol pairs | Recommendation lists in `recommendations/` | `rbo_analysis.json` and statistics |
+| **`rbo_analysis.py`** | Full RBO analysis with visualization across all protocol-model combinations | Recommendation JSON files | `rbo_analysis_results/` with aggregate visualizations |
+| **`rbo_analysis_persistence_variant.py`** | RBO analysis across varying persistence parameter p ∈ [0.1, 0.9] | Recommendation JSON files | `rbo_analysis_results_persistence_variant/` with trend plots |
+| **`rank_internal_consistency_check.py`** | Check ranking consistency of RBO scores across k-fold folds | Fold-wise recommendation lists | Stability metrics (internal consistency) |
 
 ---
 
-### `evaluation_analysis.py`
+## Key Figures & Results
 
-Main analysis script. Loads all 9 summary result files, computes Kendall's Tau rank correlation between protocols, detects rank flips, and produces charts and a summary report.
+### Kendall's Tau Heatmap
+Shows rank correlation between evaluation protocols. High values indicate similar model rankings across protocols; low values reveal rank flips.
 
-**Input:** Summary JSON files in `results/`, named using the convention:
-```
-{Data_split_strategy}_{Negative_sampling_strategy}_results.json
-```
+**Location:** `analysis_output_full_eval_*/heatmap_kendall_tau.png`
 
-Each file must contain all 3 models. The script handles three JSON structures automatically:
-- `data["results"][model]` — used by `random_*` and `temporal_*` files
-- `data["models"][model]` — used by `kfold_*` files
-- Flat `data[model]` — used by flat-format files (e.g. `random_full_ranking_results.json`)
-
-**Output** (all saved in `analysis_exports/`):
-
-| File | Description |
+| Metric | Figure |
 |---|---|
-| `heatmap_kendall_tau.png` | Heatmap of Kendall's Tau between all protocol pairs |
-| `rank_positions.png` | Bump chart of model rank position across protocols |
-| `performance_bars.png` | Grouped bar chart of absolute NDCG@10 per protocol |
-| `model_statistics_summary.txt` | Full metric table, rank flip evidence, Kendall's Tau matrix |
-| `all_model_metrics.csv` | Full results table (suitable for LaTeX or Excel) |
+| Recall@10 | Kendall's Tau correlation across all 9 protocols |
+| NDCG@10 | Shows which protocol pairs produce similar rankings |
+| Hit@10 | Identifies sources of ranking inconsistency |
 
-**Usage:**
-```powershell
-python evaluation_analysis.py
-```
+### Rank Position Bump Chart
+Visualizes how each model's rank position changes across protocols. Crossing lines indicate rank flips.
 
----
+**Location:** `analysis_output_full_eval_*/rank_positions.png`
 
-### `compute_rbo.py`
+Shows:
+- BPR-MF, NeuMF, LightGCN ranks across all 9 protocol variants
+- Which protocols cause models to switch positions
+- Overall ranking stability/instability per metric
 
-Computes **Rank-Biased Overlap (RBO)** between top-10 recommendation lists generated under different protocols, measuring how similarly two protocols rank items for each user.
+### Performance Bar Charts
+Absolute metric values (Recall@10, NDCG@10, Hit@10) grouped by protocol.
 
-**Input:** Top-10 recommendation list files in `recommendations/`, named:
-```
-{protocol}_{model}_top10.json
-```
+**Location:** `analysis_output_full_eval_*/performance_bars.png`
 
-**Output:** `results/rbo_analysis.json` and a formatted comparison table printed to stdout.
+Displays:
+- Per-model performance across all 9 protocols
+- Which protocols yield highest/lowest absolute scores
+- Performance variance across sampling strategies and split methods
 
-**Configuration:** Protocols and models are hardcoded at the bottom of the script. Edit `protocols` and `models` lists to match available recommendation files before running.
+### RBO Aggregate Visualization
+Rank-Biased Overlap scores showing agreement between recommendation lists across protocol pairs.
 
-**Usage:**
-```powershell
-python compute_rbo.py
-```
+**Location:** `rbo_analysis_results/rbo_aggregate_viz.png` and `rbo_aggregate_viz_zoomed.png`
 
----
+Shows:
+- Mean RBO across all users for each protocol pair
+- Which protocols produce most/least similar recommendations
+- Zoomed view highlighting key differences
 
-## Results Folder Structure
+### RBO Persistence Trend
+RBO scores across persistence parameter values p ∈ [0.1, 0.9], showing how much top-K positions are weighted.
 
-```
-results/
-├── random_uniform_results.json               # Summary files (used by evaluation_analysis.py)
-├── random_popularity_results.json
-├── random_full_ranking_results.json
-├── temporal_uniform_results.json
-├── temporal_popularity_results.json
-├── kfold_uniform_results.json
-├── kfold_popularity_results.json
-├── kfold_fullranking_results.json
-├── kfold_uniform_individual_fold_results/    # Per-fold files (used by aggregate_kfold_results.py)
-├── kfold_popularity_individual_fold_results/
-├── kfold_fullranking_individual_fold_results/
-├── random_fullranking_individual_results/
-└── random_popularity_individual_results/
-```
+**Location:** `rbo_analysis_results_persistence_variant/rbo_persistence_trend.png`
+
+Interpretation:
+- p=0.9: Top positions weighted heavily → RBO emphasizes top recommendations
+- p=0.1: Positions weighted uniformly → RBO emphasizes full list agreement
+- Trends reveal if rank differences are concentrated at top-K or distributed across list
 
 ---
 
-## Typical Workflow
+## Models
 
-```
-1. Run experiments to produce per-fold/per-model result files in results/
-2. python aggregate_kfold_results.py    # Collapse kfold per-fold results into summaries
-3. python evaluation_analysis.py        # Generate all analysis outputs in analysis_exports/
-4. python compute_rbo.py                # (Optional) Compute RBO across protocols
-```
+| Model | Paradigm | Reference |
+|---|---|---|
+| **BPR-MF** | Classical Matrix Factorization | Rendle et al. (2009) |
+| **NeuMF** | Neural Collaborative Filtering | He et al. (2017) |
+| **LightGCN** | Graph-based Collaborative Filtering | He et al. (2020) |
+
+---
+
+## References
+
+- Rendle et al. (2009). BPR: Bayesian Personalized Ranking from Implicit Feedback. *UAI*.
+- He et al. (2017). Neural Collaborative Filtering. *WWW*.
+- He et al. (2020). LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation. *SIGIR*.
+- Meng et al. (2020). Exploring Data Splitting Strategies for the Evaluation of Recommendation Models. *RecSys*.
+- Dallmann et al. (2021). A Case Study on Sampling Strategies for Evaluating Neural Sequential Item Recommendation. *RecSys*.
+- Krichene & Rendle (2022). On Sampled Metrics for Item Recommendation. *TOIS*.
