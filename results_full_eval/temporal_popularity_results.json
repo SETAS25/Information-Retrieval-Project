@@ -1,0 +1,44 @@
+{
+  "split_strategy": "temporal",
+  "split_policy": "leave-last-out",
+  "negative_sampling": "popularity",
+  "sample_num": 1,
+  "alpha": 1.0,
+  "dataset": "ml-1m",
+  "epochs": 30,
+  "seed": 42,
+  "results": {
+    "BPR": {
+      "recall@10": 0.078,
+      "ndcg@10": 0.0386,
+      "hit@10": 0.078
+    },
+    "NeuMF": {
+      "recall@10": 0.0694,
+      "ndcg@10": 0.0343,
+      "hit@10": 0.0694
+    },
+    "LightGCN": {
+      "recall@10": 0.0725,
+      "ndcg@10": 0.0382,
+      "hit@10": 0.0725
+    }
+  },
+  "model_ranking": {
+    "by_recall@10": [
+      "BPR",
+      "LightGCN",
+      "NeuMF"
+    ],
+    "by_ndcg@10": [
+      "BPR",
+      "LightGCN",
+      "NeuMF"
+    ],
+    "by_hit@10": [
+      "BPR",
+      "LightGCN",
+      "NeuMF"
+    ]
+  }
+}

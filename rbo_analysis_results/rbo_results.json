@@ -1,0 +1,104 @@
+{
+    "random_popularity_full": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.3556,
+            "std": 0.1266,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2123,
+            "std": 0.1309,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.2604,
+            "std": 0.1377,
+            "count": 6040
+        }
+    },
+    "random_uniform_full": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.2453,
+            "std": 0.1492,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2696,
+            "std": 0.124,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.1635,
+            "std": 0.1246,
+            "count": 6040
+        }
+    },
+    "random_uniform_uni100": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.2388,
+            "std": 0.154,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2615,
+            "std": 0.1239,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.1526,
+            "std": 0.1242,
+            "count": 6040
+        }
+    },
+    "temporal_popularity_full": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.4178,
+            "std": 0.1163,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2507,
+            "std": 0.1313,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.2281,
+            "std": 0.131,
+            "count": 6040
+        }
+    },
+    "temporal_uniform_full": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.2824,
+            "std": 0.144,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2709,
+            "std": 0.1249,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.1543,
+            "std": 0.1234,
+            "count": 6040
+        }
+    },
+    "temporal_uniform_uni100": {
+        "BPR_vs_LightGCN": {
+            "mean": 0.2956,
+            "std": 0.1426,
+            "count": 6040
+        },
+        "BPR_vs_NeuMF": {
+            "mean": 0.2752,
+            "std": 0.1215,
+            "count": 6040
+        },
+        "LightGCN_vs_NeuMF": {
+            "mean": 0.1692,
+            "std": 0.1231,
+            "count": 6040
+        }
+    }
+}

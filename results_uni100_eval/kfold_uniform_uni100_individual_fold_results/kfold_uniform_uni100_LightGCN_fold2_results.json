@@ -1,0 +1,11 @@
+{
+  "model": "LightGCN",
+  "fold": 2,
+  "dataset": "ml-1m_fold2",
+  "protocol": "kfold_uni100",
+  "metrics": {
+    "recall@10": 0.025,
+    "ndcg@10": 0.2484,
+    "hit@10": 0.481
+  }
+}

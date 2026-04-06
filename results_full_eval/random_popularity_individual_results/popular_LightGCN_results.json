@@ -1,0 +1,9 @@
+{
+  "model": "LightGCN",
+  "protocol": "popular",
+  "metrics": {
+    "recall@10": 0.1271,
+    "ndcg@10": 0.1915,
+    "hit@10": 0.6621
+  }
+}

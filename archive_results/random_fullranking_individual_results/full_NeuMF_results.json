@@ -1,0 +1,9 @@
+{
+  "model": "NeuMF",
+  "protocol": "full",
+  "metrics": {
+    "recall@10": 0.1456,
+    "ndcg@10": 0.2273,
+    "hit@10": 0.7109
+  }
+}

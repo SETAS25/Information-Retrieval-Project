@@ -1,0 +1,11 @@
+{
+  "model": "BPR",
+  "fold": 4,
+  "dataset": "ml-1m_fold4",
+  "protocol": "true_kfold_popularity",
+  "metrics": {
+    "recall@10": 0.0147,
+    "ndcg@10": 0.1708,
+    "hit@10": 0.4545
+  }
+}

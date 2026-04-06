@@ -1,0 +1,11 @@
+{
+  "model": "LightGCN",
+  "fold": 2,
+  "dataset": "ml-1m_fold2",
+  "protocol": "kfold_popularity",
+  "metrics": {
+    "recall@10": 0.0171,
+    "ndcg@10": 0.2023,
+    "hit@10": 0.4768
+  }
+}

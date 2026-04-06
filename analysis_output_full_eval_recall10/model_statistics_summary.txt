@@ -1,0 +1,60 @@
+=== EXPERIMENT STATISTICAL SUMMARY ===
+
+1. FULL METRIC TABLE
+   Model Data_split_strategy Negative_sampling_strategy  RECALL@10  NDCG@10  HIT@10            Protocol
+     BPR               kfold                 popularity     0.0155   0.2051  0.5775    kfold_popularity
+LightGCN               kfold                 popularity     0.0174   0.2063  0.4960    kfold_popularity
+   NeuMF               kfold                 popularity     0.0444   0.4713  0.9358    kfold_popularity
+     BPR               kfold                    uniform     0.0144   0.1654  0.4167       kfold_uniform
+LightGCN               kfold                    uniform     0.0217   0.2318  0.4674       kfold_uniform
+   NeuMF               kfold                    uniform     0.0449   0.4780  0.9377       kfold_uniform
+     BPR              random                 popularity     0.1241   0.1907  0.6604   random_popularity
+LightGCN              random                 popularity     0.1271   0.1915  0.6621   random_popularity
+   NeuMF              random                 popularity     0.1074   0.1660  0.6091   random_popularity
+     BPR              random                    uniform     0.1601   0.2540  0.7313      random_uniform
+   NeuMF              random                    uniform     0.1463   0.2275  0.7108      random_uniform
+LightGCN              random                    uniform     0.1285   0.2171  0.6689      random_uniform
+     BPR            temporal                 popularity     0.0780   0.0386  0.0780 temporal_popularity
+   NeuMF            temporal                 popularity     0.0694   0.0343  0.0694 temporal_popularity
+LightGCN            temporal                 popularity     0.0725   0.0382  0.0725 temporal_popularity
+     BPR            temporal                    uniform     0.0818   0.0422  0.0818    temporal_uniform
+   NeuMF            temporal                    uniform     0.0763   0.0389  0.0763    temporal_uniform
+LightGCN            temporal                    uniform     0.0685   0.0356  0.0685    temporal_uniform
+
+2. RANK FLIP EVIDENCE
+         Protocol_X          Protocol_Y  Model_A  Model_B  RECALL@10_Diff_X  RECALL@10_Diff_Y
+   kfold_popularity   random_popularity      BPR    NeuMF           -0.0289            0.0167
+   kfold_popularity   random_popularity LightGCN    NeuMF           -0.0270            0.0197
+   kfold_popularity      random_uniform      BPR LightGCN           -0.0019            0.0316
+   kfold_popularity      random_uniform      BPR    NeuMF           -0.0289            0.0138
+   kfold_popularity temporal_popularity      BPR LightGCN           -0.0019            0.0055
+   kfold_popularity temporal_popularity      BPR    NeuMF           -0.0289            0.0086
+   kfold_popularity temporal_popularity LightGCN    NeuMF           -0.0270            0.0031
+   kfold_popularity    temporal_uniform      BPR LightGCN           -0.0019            0.0133
+   kfold_popularity    temporal_uniform      BPR    NeuMF           -0.0289            0.0055
+      kfold_uniform   random_popularity      BPR    NeuMF           -0.0305            0.0167
+      kfold_uniform   random_popularity LightGCN    NeuMF           -0.0232            0.0197
+      kfold_uniform      random_uniform      BPR LightGCN           -0.0073            0.0316
+      kfold_uniform      random_uniform      BPR    NeuMF           -0.0305            0.0138
+      kfold_uniform temporal_popularity      BPR LightGCN           -0.0073            0.0055
+      kfold_uniform temporal_popularity      BPR    NeuMF           -0.0305            0.0086
+      kfold_uniform temporal_popularity LightGCN    NeuMF           -0.0232            0.0031
+      kfold_uniform    temporal_uniform      BPR LightGCN           -0.0073            0.0133
+      kfold_uniform    temporal_uniform      BPR    NeuMF           -0.0305            0.0055
+  random_popularity      random_uniform      BPR LightGCN           -0.0030            0.0316
+  random_popularity      random_uniform LightGCN    NeuMF            0.0197           -0.0178
+  random_popularity temporal_popularity      BPR LightGCN           -0.0030            0.0055
+  random_popularity    temporal_uniform      BPR LightGCN           -0.0030            0.0133
+  random_popularity    temporal_uniform LightGCN    NeuMF            0.0197           -0.0078
+     random_uniform temporal_popularity LightGCN    NeuMF           -0.0178            0.0031
+temporal_popularity    temporal_uniform LightGCN    NeuMF            0.0031           -0.0078
+
+3. KENDALL'S TAU MATRIX
+Protocol             kfold_popularity  kfold_uniform  random_popularity  random_uniform  temporal_popularity  temporal_uniform
+Protocol                                                                                                                      
+kfold_popularity             1.000000       1.000000          -0.333333       -0.333333            -1.000000         -0.333333
+kfold_uniform                1.000000       1.000000          -0.333333       -0.333333            -1.000000         -0.333333
+random_popularity           -0.333333      -0.333333           1.000000       -0.333333             0.333333         -0.333333
+random_uniform              -0.333333      -0.333333          -0.333333        1.000000             0.333333          1.000000
+temporal_popularity         -1.000000      -1.000000           0.333333        0.333333             1.000000          0.333333
+temporal_uniform            -0.333333      -0.333333          -0.333333        1.000000             0.333333          1.000000
